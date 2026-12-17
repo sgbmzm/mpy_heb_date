@@ -446,7 +446,13 @@ def get_heb_date_and_holiday_from_greg_date(greg_year, greg_month, greg_day):
     heb_day_string = heb_month_day_names(heb_day_int)
     heb_month_string = heb_month_names(heb_month_int, is_leap_year)
     heb_year_string = _num_to_str(heb_year_int, thousands=True, withgershayim=False)   
-    heb_date_string = f"{heb_day_string}' {heb_month_string} {heb_year_string}"
+    # יום של אות אחת מקבל גרש (ז'), ויום של שתי אותיות מקבל גרשיים לפני האות האחרונה (כ"ג).
+    # הגרש והגרשיים הם התווים הרגילים ' ו-" (ולא ׳ ״ העבריים), כדי שיוצגו גם בגופן שאין בו סימנים עבריים
+    if len(heb_day_string) == 1:
+        heb_day_string = heb_day_string + "'"
+    else:
+        heb_day_string = heb_day_string[:-1] + '"' + heb_day_string[-1]
+    heb_date_string = f"{heb_day_string} {heb_month_string} {heb_year_string}"
     
     tuple_heb_date = (heb_day_int, heb_month_int, heb_year_int)
     
