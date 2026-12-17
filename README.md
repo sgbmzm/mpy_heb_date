@@ -5,19 +5,17 @@ A single pure-Python file, no dependencies.
 
 - Converts a Gregorian date to a Hebrew date (day, month, year), as numbers and as a Hebrew string.
 - Tells whether the date is a holiday, a rabbinic holiday / fast / Chanukah / Chol Hamoed, or Rosh Chodesh.
-- Calculation is based on Gauss's formula for Passover.
+- Calculation: the molad (new moon) of Tishrei and the Rosh Hashana postponements (dechiyot), in integer arithmetic only.
+  Versions up to 0.5 used Gauss's formula for Passover ([version 0.5](https://github.com/sgbmzm/mpy_heb_date/tree/13b9111)).
 
-**Supported range:** Gregorian dates from 1583 up to Rosh Hashana of 2299 (26 September 2299).
+**Supported range:** Gregorian years 1 to 9999 (the proleptic Gregorian calendar for dates before 1582).
 
-**Checked against [pyluach](https://github.com/simlist/pyluach), every day from 1583 to 2299:**
-- The Hebrew date (day, month, year) and the English month names: no differences.
-- Fast days, including Taanit Esther moved to Thursday and fasts postponed from Shabbat to Sunday: no differences.
-- Holidays, Chol Hamoed, Chanukah and Purim: no differences.
-
-It was also run in MicroPython 1.22 (unix port): every day from 1990 to 2039 gives exactly the same result as in CPython.
+**Checked against [pyluach](https://github.com/simlist/pyluach):**
+- Every day from 1583 to 2399, and every 7th day from year 2 to 9998: the Hebrew date (day, month, year), the English month names,
+  fast days (including Taanit Esther moved to Thursday and fasts postponed from Shabbat to Sunday), holidays, Chol Hamoed, Chanukah and Purim. No differences.
+- It was also run in MicroPython 1.22 (unix port): every day from 1990 to 2039 gives exactly the same result as in CPython.
 
 Holiday names follow the Land of Israel (one day of Yom Tov). Tu Bishvat and Lag Baomer are not included.
-
 The calculation uses whole-day arithmetic only (no `time.mktime`), so it does not depend on the device's
 daylight-saving setting, and it is not limited by MicroPython's year-2000 epoch.
 
