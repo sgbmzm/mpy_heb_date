@@ -9,10 +9,12 @@ A single pure-Python file, no dependencies.
 
 **Supported range:** Gregorian dates from 1583 up to Rosh Hashana of 2299 (26 September 2299).
 
-**Checked against [pyluach](https://github.com/simlist/pyluach), every day:**
-- The Hebrew date (day, month, year): 1583 to 2299, no differences.
-- Fast days, including Taanit Esther moved to Thursday and fasts postponed from Shabbat to Sunday: 1600 to 2299, no differences.
-- Holidays, Chol Hamoed, Chanukah and Purim: 1900 to 2099, no differences.
+**Checked against [pyluach](https://github.com/simlist/pyluach), every day from 1583 to 2299:**
+- The Hebrew date (day, month, year) and the English month names: no differences.
+- Fast days, including Taanit Esther moved to Thursday and fasts postponed from Shabbat to Sunday: no differences.
+- Holidays, Chol Hamoed, Chanukah and Purim: no differences.
+
+It was also run in MicroPython 1.22 (unix port): every day from 1990 to 2039 gives exactly the same result as in CPython.
 
 Holiday names follow the Land of Israel (one day of Yom Tov). Tu Bishvat and Lag Baomer are not included.
 
@@ -54,6 +56,8 @@ print(mpy_heb_date.get_is_today_heb_holiday())                   # holiday name 
 ```
 
 There are more useful functions; see **mpy_heb_date.py**.
+`get_lite_holiday_name()` needs the day of the week (0 = Sunday ... 6 = Shabbat), because fasts move when they fall on Shabbat.
+`get_heb_date_and_holiday_from_greg_date()` passes it for you.
 
 ## 3 Displays without a Hebrew font
 
