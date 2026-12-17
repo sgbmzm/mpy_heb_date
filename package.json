@@ -1,6 +1,6 @@
 {
   "urls": [
-    ["mpy_heb_date.py", "github:sgbmzm/mpy_heb_date/mpy_heb_date.py"],
+    ["mpy_heb_date.py", "github:sgbmzm/mpy_heb_date/mpy_heb_date.py"]
   ],
-  "version": "0.1"
+  "version": "0.2"
 }

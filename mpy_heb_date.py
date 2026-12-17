@@ -1,3 +1,4 @@
+# mpy_heb_date: תאריך עברי ומועדים למיקרופייתון ולפייתון רגיל. מתוחזק על ידי sgbmzm: https://github.com/sgbmzm/mpy_heb_date
 import time
 
 
@@ -86,12 +87,6 @@ def _num_to_str(num, thousands=False, withgershayim=True):
 ###################################################################
                     # עד כאן גמטריה מספריית פיילוח
 ###################################################################
-
-# פונקצייה עבור mktime שמחזירה טאפל באורך 9 מקומות שזה מתאים לפייתון רגיל או מיקרופייתון
-# המיקום התשיעי אומר אם זה שעון קיץ או חורף לפי אפס או אחד. ומינוס אחד אומר שהמחשב יחליט לבד אם זה שעון קיץ או חורף
-def get_mktime_date_only(year, month, day):
-    return time.mktime((year, month, day, 0, 0, 0, 0, 0, -1))
-    
 
 # מוציא את מספר היום בשבוע הנורמלי לפי סדר מתוך שעון המכשיר שמוגדר RTC
 def get_normal_weekday(rtc_weekday):
@@ -413,47 +408,27 @@ def get_geus_rosh_hashana_greg(year, from_heb_year = False):
     return (next_rosh_hashana_greg_year,next_rosh_hashana_greg_month,next_rosh_hashana_greg_day)
 
     
-# פונקצייה שמחשבת כמה ימים עברו מאז ראש השנה העברי ועד היום
-# היא ספציפית למיקרופייתון אך יכולה לעבוד בפייתון רגיל עם שינויים מתאימים לקבלת חותמת זמן
-# פונקצייה זו משתמשת בפונקציות אחרות שהוגדרו למעלה
+# מספר הימים מ-1.1.1970 עד התאריך הלועזי, במספר שלם. זהה ל-tz.days של השעון, ונמצא כאן כדי שהקובץ יעמוד לבד
+# (גם כספרייה הציבורית mpy_heb_date). לא תלוי ב-time.mktime, ולכן גם לא בשעון הקיץ של המכשיר ולא במגבלת שנת 2000 של מיקרופייתון
+def _days(y, m, d):
+    if m <= 2:
+        y -= 1
+        m += 12
+    return 365 * y + y // 4 - y // 100 + y // 400 + (153 * (m - 3) + 2) // 5 + d - 719469
+
+
+# פונקצייה שמחשבת כמה ימים עברו מאז ראש השנה העברי ועד היום, מה אורך השנה, ומה השנה העברית.
+# הימים נספרים במספרים שלמים (_days) ולא ב-time.mktime, שתלוי בשעון הקיץ של המכשיר ונותן במכשירים שונים סוגי מספרים שונים
 def get_days_from_rosh_hashana(greg_year, greg_month, greg_day):
-     
-    current_year = greg_year
-    current_month = greg_month
-    current_day = greg_day
-    
-    # הגדרת חותמת זמן של היום הנוכחי
-    current_timestamp = get_mktime_date_only(current_year, current_month, current_day)
-    
-    # חישוב התאריך הלועזי של ראש השנה והגדרת חותמת זמן שלו
-    rosh_hashana_greg = get_geus_rosh_hashana_greg(current_year)
-    rosh_hashana_year, rosh_hashana_month, rosh_hashana_day = rosh_hashana_greg
-    rosh_hashana_timestamp = get_mktime_date_only(rosh_hashana_year, rosh_hashana_month, rosh_hashana_day)
-    
-    # אם ראש השנה גדול מהיום הנוכחי כלומר שהוא עוד לא היה סימן שאנחנו צריכים את ראש השנה הקודם ולכן החישוב הוא על השנה הקודמת
-    if rosh_hashana_timestamp > current_timestamp:
-        # חישוב התאריך הלועזי של ראש השנה והגדרת חותמת זמן שלו
-        rosh_hashana_greg = get_geus_rosh_hashana_greg(current_year-1) # הקטנת שנה
-        rosh_hashana_year, rosh_hashana_month, rosh_hashana_day = rosh_hashana_greg
-        rosh_hashana_timestamp = get_mktime_date_only(rosh_hashana_year, rosh_hashana_month, rosh_hashana_day)
-
-      
-    # חישוב ראש השנה הבא אחרי ראש השנה המבוקש
-    next_rosh_hashana_greg = get_geus_rosh_hashana_greg(rosh_hashana_year+1) # חישוב ראש השנה הבא לאחר ראש השנה המבוקש 
-    next_rosh_hashana_year, next_rosh_hashana_month, next_rosh_hashana_day = next_rosh_hashana_greg
-    next_rosh_hashana_timestamp = get_mktime_date_only(next_rosh_hashana_year, next_rosh_hashana_month, next_rosh_hashana_day)
-
-    # חישוב אורך השנה בימים
-    length_heb_year_in_seconds = next_rosh_hashana_timestamp - rosh_hashana_timestamp
-    length_heb_year_in_days = length_heb_year_in_seconds // (24 * 60 * 60)
-    
-    # חישוב הפרש הימים בין ראש השנה לבין היום
-    days_from_rosh_hashana_in_seconds = current_timestamp - rosh_hashana_timestamp
-    days_from_rosh_hashana = days_from_rosh_hashana_in_seconds // (24 * 60 * 60)
- 
-    rosh_hashana_heb_year_int = rosh_hashana_year + 3761 # זה בכוונה כך ולא 3760 כי מדובר על ראש השנה שחל לפני תחילת השנה הלועזית   
-    
-    return days_from_rosh_hashana, length_heb_year_in_days, rosh_hashana_heb_year_int
+    today = _days(greg_year, greg_month, greg_day)
+    year = greg_year
+    rosh_hashana = _days(*get_geus_rosh_hashana_greg(year))
+    # אם ראש השנה של השנה הלועזית הזו עוד לא היה, סופרים מראש השנה של השנה הקודמת
+    if rosh_hashana > today:
+        year -= 1
+        rosh_hashana = _days(*get_geus_rosh_hashana_greg(year))
+    next_rosh_hashana = _days(*get_geus_rosh_hashana_greg(year + 1))
+    return today - rosh_hashana, next_rosh_hashana - rosh_hashana, year + 3761
 
 # פונקצייה שמחזירה את התאריך העברי הנוכחי כסטרינג וגם את מספר השנה העברית כאינט בהתבסס על הפונקציות הקודמות
 def get_heb_date_and_holiday_from_greg_date(greg_year, greg_month, greg_day):
@@ -471,7 +446,7 @@ def get_heb_date_and_holiday_from_greg_date(greg_year, greg_month, greg_day):
     heb_day_string = heb_month_day_names(heb_day_int)
     heb_month_string = heb_month_names(heb_month_int, is_leap_year)
     heb_year_string = _num_to_str(heb_year_int, thousands=True, withgershayim=False)   
-    heb_date_string = f'{heb_day_string} {heb_month_string} {heb_year_string}'
+    heb_date_string = f"{heb_day_string}' {heb_month_string} {heb_year_string}"
     
     tuple_heb_date = (heb_day_int, heb_month_int, heb_year_int)
     
@@ -499,5 +474,6 @@ def get_if_greg_is_heb_holiday(greg_year, greg_month, greg_day):
     return holiday_name
 
 def get_is_today_heb_holiday():
-    year, month, day, rtc_week_day, hour, minute, second, micro_second = time.localtime(time.time())
-    return get_if_greg_is_heb_holiday(year, month, day)
+    # לוקחים רק את שלושת הערכים הראשונים: במיקרופייתון localtime מחזיר 8 ערכים ובפייתון רגיל 9
+    tm = time.localtime(time.time())
+    return get_if_greg_is_heb_holiday(tm[0], tm[1], tm[2])
