@@ -49,6 +49,31 @@ print(mpy_heb_date.get_is_today_heb_holiday())                   # holiday name 
 
 There are more useful functions; see **mpy_heb_date.py**.
 
+## 3 Displays without a Hebrew font
+
+The Hebrew strings are UTF-8. They print fine in a terminal (Thonny, mpremote), but MicroPython's built-in
+`framebuf` font has Latin characters only, so Hebrew letters will not appear on a small display.
+
+**Option A: English and numbers (no font needed)**
+```py
+print(mpy_heb_date.get_heb_date_string_en(2026, 12, 17))   # 7 Tevet 5787
+print(mpy_heb_date.get_today_heb_date_string(english=True)) # today, e.g. 29 Adar I 5787
+```
+Month names: Tishrei, Cheshvan, Kislev, Tevet, Shevat, Adar (in a leap year Adar I and Adar II),
+Nisan, Iyar, Sivan, Tamuz, Av, Elul.
+
+The numbers alone are also available in `tuple_heb_date` = (day, month, year).
+Month numbers start from Tishrei (1 = Tishrei). In a leap year there are 13 months:
+6 = Adar I, 7 = Adar II, and every month after them moves up by one (Nisan = 8 ... Elul = 13).
+For this reason, a month name is clearer than a month number.
+
+**Option B: a Hebrew font**
+Convert a Hebrew TTF font to a MicroPython font file with only the letters you need, for example with
+[font_to_py](https://github.com/peterhinch/micropython-font-to-py) (for `framebuf` displays) or the font converter
+of the [st7789_mpy](https://github.com/russhughes/st7789_mpy) driver. Free Hebrew fonts: the
+[Culmus](https://culmus.sourceforge.io/) project (GPL).
+Displays draw left to right, so reverse the Hebrew text before drawing it (keep numbers in their normal order).
+
 **Note:** the "today" functions use the board's clock. If the clock is not set, the Hebrew date will be wrong
 (but there is no error). Set the clock first, for example:
 ```py

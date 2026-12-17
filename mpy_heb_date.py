@@ -464,10 +464,27 @@ def get_heb_date_and_holiday_from_greg_date(greg_year, greg_month, greg_day):
     
     return heb_date_string, tuple_heb_date, holiday_name, lite_holiday_name, is_rosh_chodesh
     
+# התאריך העברי באנגלית ובמספרים, למשל "7 Tevet 5787", למסך שאין בו גופן עברי.
+# שם החודש באנגלית ולא מספר, כי למספרי החודשים העבריים אין מוסכמה אחת (מתשרי או מניסן, ובשנה מעוברת הם זזים)
+def heb_month_names_en(number, is_leap=False):
+    names = ["Tishrei", "Cheshvan", "Kislev", "Tevet", "Shevat"]
+    names += ["Adar I", "Adar II"] if is_leap else ["Adar"]
+    names += ["Nisan", "Iyar", "Sivan", "Tamuz", "Av", "Elul"]
+    return names[number - 1] if 1 <= number <= len(names) else None
+
+def get_heb_date_string_en(greg_year, greg_month, greg_day):
+    _, (heb_day_int, heb_month_int, heb_year_int), _, _, _ = get_heb_date_and_holiday_from_greg_date(greg_year, greg_month, greg_day)
+    _, length_heb_year_in_days, _ = get_days_from_rosh_hashana(greg_year, greg_month, greg_day)
+    is_leap_year = length_heb_year_in_days in [383, 384, 385]
+    return f"{heb_day_int} {heb_month_names_en(heb_month_int, is_leap_year)} {heb_year_int}"
+
 # מחזיר תאריך עברי של היום הנוכחי כולל אפשרות ליום בשבוע
-def get_today_heb_date_string(heb_week_day = False):
+# english=True מחזיר את התאריך באנגלית ובמספרים (ראו get_heb_date_string_en), בלי היום בשבוע
+def get_today_heb_date_string(heb_week_day = False, english = False):
     # הגדרת הזמן הנוכחי המקומי מחותמת זמן לזמן רגיל
     tm = time.localtime(time.time())
+    if english:
+        return get_heb_date_string_en(tm[0], tm[1], tm[2])
     year, month, day, rtc_week_day, hour, minute, second, micro_second = (tm[0], tm[1], tm[2], tm[6], tm[3], tm[4], tm[5], 0)
     if heb_week_day:
         normal_weekday = get_normal_weekday(rtc_week_day)
