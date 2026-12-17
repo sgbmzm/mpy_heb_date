@@ -108,12 +108,13 @@ def get_holiday_name(heb_day_int, heb_month_int, is_leap_year):
     }
     return HOLIDAYS.get((heb_day_int, heb_month_int), False)
 
-def get_lite_holiday_name(heb_day_int, heb_month_int, is_leap_year, is_kislev_29):
+def get_lite_holiday_name(heb_day_int, heb_month_int, is_leap_year, is_kislev_29, weekday=None):
     """ מקבלת יום, חודש והאם השנה מעוברת, ומחזירה את שם החג הקל כלומר מדרבנן אם מדובר בחג קל, אחרת מחזירה False """
     
-    #  שימו לב שהצומות יכולים להתאחר ליום ראשון אם הם חלים בשבת
-    # הם גם יכולים להקדים ליום חמישי אם הם חלים ביום שישי למעט עשרה בטבת שלא מקדימים אותו 
-    # אבל הקדמת ואיחור הצומות לא מטופל כאן כרגע
+    #  שימו לב שהצומות יכולים להתאחר ליום ראשון אם הם חלים בשבת: צום גדליה, שבעה עשר בתמוז ותשעה באב
+    # תענית אסתר שחלה בשבת מוקדמת ליום חמישי (יא אדר). עשרה בטבת לא חל בשבת, וכשהוא ביום שישי צמים בו
+    # הדחייה וההקדמה מטופלות כאן רק כשמקבלים את היום בשבוע (weekday: 0 ראשון ... 6 שבת). בלי זה מוחזר הצום בתאריך שלו בלבד
+    # רק שם הצום זז ליום אחר. התאריך העברי עצמו לא משתנה
     
     LITE_HOLIDAYS = {
 
@@ -138,12 +139,31 @@ def get_lite_holiday_name(heb_day_int, heb_month_int, is_leap_year, is_kislev_29
         (18, 8) if is_leap_year else (18, 7): "ג דחול המועד פסח",
         (19, 8) if is_leap_year else (19, 7): "ד דחול המועד פסח",
         (20, 8) if is_leap_year else (20, 7): "ה דחול המועד פסח",
-        (3, 1): "צום גדליה",
         (10, 4): "צום עשרה בטבת", 
-        (17, 11) if is_leap_year else (17, 10): "צום שבעה עשר בתמוז", 
-        (9, 12) if is_leap_year else (9, 11): "צום תשעה באב",    
     }
-    return LITE_HOLIDAYS.get((heb_day_int, heb_month_int), False)
+    name = LITE_HOLIDAYS.get((heb_day_int, heb_month_int), False)
+    if name:
+        return name
+
+    adar = 7 if is_leap_year else 6 # תענית אסתר באדר ב בשנה מעוברת
+    # (יום, חודש, שם, לאן זז כשחל בשבת: 1 נדחה ליום ראשון, -2 מוקדם ליום חמישי)
+    FASTS = [
+        (3, 1, "צום גדליה", 1),
+        (13, adar, "תענית אסתר", -2),
+        (17, 11 if is_leap_year else 10, "צום שבעה עשר בתמוז", 1),
+        (9, 12 if is_leap_year else 11, "צום תשעה באב", 1),
+    ]
+    for day, month, fast_name, move in FASTS:
+        if weekday is None:
+            if (heb_day_int, heb_month_int) == (day, month):
+                return fast_name
+        elif heb_month_int == month:
+            if heb_day_int == day and weekday != 6:
+                return fast_name
+            # היום הוא היום שאליו זז הצום, והתאריך של הצום עצמו חל בשבת
+            if heb_day_int == day + move and (weekday - move) % 7 == 6:
+                return fast_name
+    return False
 
 
 # מילון לשמות החודשים בעברית
@@ -458,7 +478,8 @@ def get_heb_date_and_holiday_from_greg_date(greg_year, greg_month, greg_day):
     
     holiday_name = get_holiday_name(heb_day_int, heb_month_int, is_leap_year)
     
-    lite_holiday_name = get_lite_holiday_name(heb_day_int, heb_month_int, is_leap_year, is_kislev_29)
+    weekday = (_days(greg_year, greg_month, greg_day) + 4) % 7 # 0 ראשון ... 6 שבת
+    lite_holiday_name = get_lite_holiday_name(heb_day_int, heb_month_int, is_leap_year, is_kislev_29, weekday)
 
     is_rosh_chodesh = heb_day_int in [1,30]
     

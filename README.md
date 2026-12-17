@@ -8,7 +8,13 @@ A single pure-Python file, no dependencies.
 - Calculation is based on Gauss's formula for Passover.
 
 **Supported range:** Gregorian dates from 1583 up to Rosh Hashana of 2299 (26 September 2299).
-Every day in this range was checked against [pyluach](https://github.com/simlist/pyluach), with no differences.
+
+**Checked against [pyluach](https://github.com/simlist/pyluach), every day:**
+- The Hebrew date (day, month, year): 1583 to 2299, no differences.
+- Fast days, including Taanit Esther moved to Thursday and fasts postponed from Shabbat to Sunday: 1600 to 2299, no differences.
+- Holidays, Chol Hamoed, Chanukah and Purim: 1900 to 2099, no differences.
+
+Holiday names follow the Land of Israel (one day of Yom Tov). Tu Bishvat and Lag Baomer are not included.
 
 The calculation uses whole-day arithmetic only (no `time.mktime`), so it does not depend on the device's
 daylight-saving setting, and it is not limited by MicroPython's year-2000 epoch.
@@ -81,7 +87,7 @@ import machine
 machine.RTC().datetime((2026, 12, 17, 3, 10, 59, 0, 0))  # (year, month, day, weekday, hour, minute, second, subsecond)
 ```
 
-Fasts that are postponed or moved earlier because of Shabbat are not handled yet.
+When a fast falls on Shabbat, only the fast moves to another day; the Hebrew date itself is unchanged.
 
 ## Credits
 
